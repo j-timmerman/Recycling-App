@@ -10,6 +10,7 @@ import { LandingPage } from '../features/landing/pages/LandingPage';
 import { IdentifyPage } from '../features/identify/pages/IdentifyPage';
 import { SubmissionsPage } from '../features/submissions/pages/SubmissionsPage';
 
+/** Guards against anonymous access per-route; admin gating is done separately by AdminRoute. */
 export function AppRoutes() {
   return (
     <Routes>

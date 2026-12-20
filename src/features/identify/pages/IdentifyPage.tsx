@@ -13,8 +13,13 @@ import { supabase } from '../../../lib/supabaseClient';
 import type { ChangeEvent } from 'react';
 import type { IdentificationResult, ApiError } from '../../../types/api';
 
+/**
+ * Upload-and-identify page, open to anonymous users. Flow: pick/capture photo ->
+ * downscale to base64 -> POST to the Flask API (with the Supabase JWT if signed in) -> show result.
+ */
 export function IdentifyPage() {
   const queryClient = useQueryClient();
+  // Hidden input used to open the camera directly; a ref because we only need to call .click() on it.
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -32,6 +37,7 @@ export function IdentifyPage() {
   function handleCameraCapture(event: ChangeEvent<HTMLInputElement>) {
     const selectedFile = event.target.files?.[0] || null;
     handleFileChange(selectedFile);
+    // Clear so re-capturing the same file still fires onChange.
     event.target.value = '';
   }
 
@@ -45,6 +51,7 @@ export function IdentifyPage() {
       const image = await resizeImageToBase64(file);
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+      // Token is optional: the server only saves the submission when it can identify the user.
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -62,6 +69,7 @@ export function IdentifyPage() {
       if ('error' in data) throw new Error(data.error);
       setResult(data);
       if (data.saved && session?.user) {
+        // Key must match the one in SubmissionsPage.
         queryClient.invalidateQueries({ queryKey: ['submissions', session.user.id] });
       }
     } catch (err) {

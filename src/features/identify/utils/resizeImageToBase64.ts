@@ -1,7 +1,11 @@
 const MAX_EDGE_PX = 1024;
 const JPEG_QUALITY = 0.85;
 
-// Downscales to a max long edge and re-encodes as JPEG to cut Gemini token cost.
+/**
+ * Downscales to a max long edge and re-encodes as JPEG to cut Gemini token cost.
+ * Resolves with raw base64 (no `data:` prefix); rejects if the file can't be decoded
+ * as an image or canvas is unavailable. The request's mimeType must stay 'image/jpeg'.
+ */
 export function resizeImageToBase64(file: File): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const img = new window.Image();

@@ -10,10 +10,13 @@ import { submissionService } from '../services/submissionService';
 import { SubmissionCard } from '../components/SubmissionCard';
 import type { Submission } from '../../../types/database';
 
+/** Lists the signed-in user's saved submissions and handles confirm-then-delete. */
 export function SubmissionsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  // Submission awaiting delete confirmation; non-null means the modal is open.
   const [selected, setSelected] = useState<Submission | null>(null);
+  // Must match the key invalidated in IdentifyPage after a save.
   const queryKey = ['submissions', user?.id];
   const submissions = useQuery({
     queryKey,

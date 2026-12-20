@@ -20,6 +20,7 @@ function SubmissionImage({ submission, name }: { submission: Submission; name: s
   );
 }
 
+/** Card for one submission; shows a fallback if the stored image URL fails to load. */
 export function SubmissionCard({ submission, onDelete }: { submission: Submission; onDelete: (submission: Submission) => void }) {
   const name = submission.material?.display_name || submission.material_type?.replaceAll('_', ' ') || 'Unidentified item';
   const recyclable = submission.material?.is_generally_recyclable;
